@@ -129,7 +129,7 @@ async function inspectOutput(root) {
 }
 
 /** Package only browser assets after the existing React build. Never copy the project or public root recursively. */
-export async function packageCloudflareAssets(root = projectRoot) {
+export async function packageCloudflareAssets(root = projectRoot, { vercel = false } = {}) {
   root = path.resolve(root);
   const source = path.join(root, 'public');
   const target = path.join(root, 'dist');
@@ -160,7 +160,7 @@ export async function packageCloudflareAssets(root = projectRoot) {
     await copyFile(filename, path.join(target, relative));
     copied.push(relative);
   }
-  await writeFile(path.join(target, '_headers'), staticHeaders);
+  if (!vercel) await writeFile(path.join(target, '_headers'), staticHeaders);
   const output = await inspectOutput(root);
   // No _redirects or directory-index aliases are emitted: .html URLs remain the deployed asset names.
   return { copied: copied.sort(), files: output.sort() };
@@ -173,6 +173,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   catch (error) { if (error.code !== 'ENOENT') throw error; }
   // This is the same entry point used by npm run build; no database or secrets are loaded.
   await import('./build.mjs');
-  const result = await packageCloudflareAssets();
-  console.log(`Cloudflare asset package ready: ${result.files.length} files, including ${result.copied.length} source assets and metadata files.`);
+  const vercel = process.argv.includes('--vercel');
+  const result = await packageCloudflareAssets(projectRoot, { vercel });
+  console.log(`${vercel ? 'Vercel' : 'Cloudflare'} asset package ready: ${result.files.length} files, including ${result.copied.length} source assets and metadata files.`);
 }

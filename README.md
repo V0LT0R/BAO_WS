@@ -1,8 +1,14 @@
 # BAO — academic profile
 
-React 19 + Vite academic website with two supported runtime targets: the owner's Cloudflare Workers account (D1, KV and SQLite Durable Objects), and the original Express 5 / MongoDB runtime retained for local work and migration. The existing `.html` URLs, assets, Bootstrap styling, English/Ukrainian content and light/dark themes are retained.
+React 19 + Vite academic website in English, Ukrainian and Russian. Vercel builds and serves the frontend. Cloudflare hosts the API, D1, KV and SQLite Durable Objects. Express 5 and MongoDB remain available for local development and migration.
 
-**Cloudflare deployment:** follow the [Russian migration and deployment guide](docs/CLOUDFLARE.md) for account setup, local checks, existing content/admin migration, the first `workers.dev` deployment, GitHub builds and the final `bao-cv.com` DNS switch. Start with `npm run build:cloudflare`. The steps below describe the retained Node.js/MongoDB runtime unless stated otherwise.
+## Production on Vercel
+
+Use [bao-cv.com](https://bao-cv.com) for the site and sign-in. The Vercel project `voltors-projects/bao-ws` builds `deploy/vercel` on Node 24 with `npm run build:vercel` and publishes only `dist/`. Test with `npm run check` and `npm run build:vercel` before pushing. Run `node scripts/check-deployment.mjs` after publication. The Vercel build needs no MongoDB credentials, session secrets or Render process.
+
+Cloudflare route `bao-vercel` serves static requests from `bao-ws.vercel.app` and passes API requests to the existing `bao-ws` Custom Domain. The latter also serves the previous static build during an outage. The separate www redirect preserves the path and query. Keep the existing DNS and Custom Domains in place. The Vercel URL proxies API calls back to the canonical domain, so pointing the apex directly to Vercel without moving that API route would create a loop.
+
+Only run `npm run deploy:vercel-route` when the routing Worker changes. For an emergency rollback, detach only the `bao-cv.com/*` route from `bao-vercel` to restore the underlying site. The [Cloudflare guide](docs/CLOUDFLARE.md) covers the API and original migration. The setup below describes the retained Node.js/MongoDB runtime unless stated otherwise.
 
 ## Local setup
 
@@ -59,7 +65,7 @@ This repository does not publish itself or modify the GitHub repository. Before 
 
 For Render or a similar single reverse-proxy deployment:
 
-- Build command: `npm ci && npm run build` (include development dependencies in the build stage).
+- Build command: `npm ci --include=dev && npm run build`.
 - Start command: `npm start`.
 - Node: 24.x, at least 24.15.
 - `NODE_ENV=production`, `HOST=0.0.0.0`, the platform's assigned `PORT`.
