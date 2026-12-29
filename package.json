@@ -8,6 +8,7 @@
     "dev": "vite --host 127.0.0.1",
     "dev:server": "node --watch server.js",
     "build": "node scripts/build.mjs",
+    "build:vercel": "node scripts/build-cloudflare.mjs --vercel",
     "start": "node server.js",
     "test": "node --test tests/*.test.js",
     "test:client": "vitest run",
@@ -20,6 +21,9 @@
     "db:cloudflare:local": "node scripts/cloudflare.mjs d1 migrations apply DB --local",
     "test:cloudflare": "node --test tests/cloudflare-*.test.mjs",
     "deploy:cloudflare": "node scripts/cloudflare.mjs deploy",
+    "deploy:api-origin": "node scripts/cloudflare.mjs deploy --config wrangler.api.jsonc",
+    "deploy:cloudflare:redirect": "node scripts/cloudflare.mjs deploy --config wrangler.redirect.jsonc",
+    "deploy:cloudflare:all": "npm run deploy:cloudflare && npm run deploy:cloudflare:redirect",
     "migrate:cloudflare": "node scripts/migrate-cloudflare.mjs"
   },
   "author": "",
